@@ -18,7 +18,8 @@ Fallback: if Gemini is down or its free limit is hit, a small keyword mode (`que
 
 ## Run it (free)
 ## Live demo
-Telegram: t.me/@Restaurant_Finance_Assistant_bot .  It is hosted on Render's free tier and kept awake by UptimeRobot, so it answers at any time. On the free tiers, the first answer after a long gap can take up to about 20 seconds, and heavy use may hit Gemini's free rate limit (the bot then retries, or answers common questions in basic mode).
+Telegram: https://t.me/Restaurant_Finance_Assistant_bot
+It is hosted on Render's free tier and kept awake by UptimeRobot, so it answers at any time. On the free tiers, the first answer after a long gap can take up to about 20 seconds, and heavy use may hit Gemini's free rate limit (the bot then retries, or answers common questions in basic mode).
 ```bash
 python -m venv .venv && .venv\Scripts\activate      # Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
