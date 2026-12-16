@@ -2,7 +2,7 @@
 
 Ask a question about your restaurants in Telegram, by text or voice note, and get the answer built from the data at that moment. No dashboards and no pre-written reports.
 
-**Try it:** https://t.me/Restaurant_Finance_Assistant_bot (press Start; hosted 24/7, no setup needed)
+**Try it:** https://t.me/Restaurant_Finance_Assistant_bot 
 
 ---
 
