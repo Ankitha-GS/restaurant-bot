@@ -1,5 +1,6 @@
 """Telegram bot (free). Text + voice notes in, text + PDF out."""
-import os, logging, asyncio
+import os, logging, asyncio, threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from dotenv import load_dotenv
 load_dotenv()
 from telegram import Update
@@ -45,8 +46,6 @@ async def how(u: Update, c: ContextTypes.DEFAULT_TYPE):
         await u.message.reply_text("Ask me something first, then /how shows the calculation behind the answer."); return
     purpose, code, out = s.analyses[-1]
     await u.message.reply_text(("How I calculated it (code run on your workbook):\n\n" + code + "\n\nOutput:\n" + out)[:3900])
-
-
 async def pdf(u, c): await respond(u, text="Send my last answer as a PDF")
 
 
@@ -55,7 +54,26 @@ async def on_voice(u, c):
     data = bytes(await f.download_as_bytearray()); await respond(u, audio=data)
 
 
+class _Health(BaseHTTPRequestHandler):
+    """Tiny web page so a free host (Render) sees an open port and an uptime pinger can keep the service awake."""
+    def do_GET(self):
+        self.send_response(200); self.send_header("Content-Type", "text/plain"); self.end_headers(); self.wfile.write(b"restaurant bot is running")
+    def do_HEAD(self):
+        self.send_response(200); self.end_headers()
+    def log_message(self, *a):
+        pass
+
+
+def start_health_server():
+    port = os.getenv("PORT")            # Render sets PORT; locally it is empty so nothing starts
+    if port:
+        srv = HTTPServer(("0.0.0.0", int(port)), _Health)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        print(f"Health server on port {port}")
+
+
 def main():
+    start_health_server()
     app = Application.builder().token(os.environ["TELEGRAM_BOT_TOKEN"]).build()
     app.add_handler(CommandHandler(["start", "help"], start)); app.add_handler(CommandHandler("quality", quality)); app.add_handler(CommandHandler("how", how)); app.add_handler(CommandHandler("pdf", pdf))
     app.add_handler(MessageHandler(filters.VOICE | filters.AUDIO, on_voice)); app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
